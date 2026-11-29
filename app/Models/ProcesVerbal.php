@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Procès-verbal de délibération : un PDF scanné + ses informations de classement.
  *
- * Classement (RG12, RG13) : promotion (donc filière) + année + semestre + session.
+ * Classement (RG12, RG13) : promotion (donc filière) + année + semestre + session,
+ * et, si besoin, la classe (IG1/A, IG3-ARI…) (RG28).
  * Il existe au plus un PV par combinaison (index unique en base).
  * La filière n'est PAS stockée ici : on la retrouve par $pv->promotion->filiere.
  * Le fichier est sur le disque privé « local » (RG14) ; voir GestionPvService.
@@ -23,7 +24,7 @@ class ProcesVerbal extends Model
     protected $table = 'proces_verbaux';
 
     protected $fillable = [
-        'promotion_id', 'annee_academique_id', 'semestre_id', 'session',
+        'promotion_id', 'annee_academique_id', 'semestre_id', 'classe_id', 'session',
         'date_deliberation', 'fichier_chemin', 'fichier_nom_original',
         'fichier_taille', 'observation', 'televerse_par',
     ];
@@ -44,6 +45,12 @@ class ProcesVerbal extends Model
         return $this->belongsTo(Promotion::class);
     }
 
+    /** Classe concernée (facultative : null = toute la promotion). */
+    public function classe(): BelongsTo
+    {
+        return $this->belongsTo(Classe::class);
+    }
+
     public function anneeAcademique(): BelongsTo
     {
         return $this->belongsTo(AnneeAcademique::class);
@@ -62,10 +69,12 @@ class ProcesVerbal extends Model
 
     // ---------------------------------------------------- Attributs calculés
 
-    /** « PV S3 · Session normale » */
+    /** « PV S3 · Session normale » ou, avec une classe, « PV S3 · IG2/A · Session normale » */
     public function getTitreAttribute(): string
     {
-        return 'PV '.$this->semestre->code.' · '.$this->session->libelle();
+        return 'PV '.$this->semestre->code
+            .($this->classe ? ' · '.$this->classe->libelle : '')
+            .' · '.$this->session->libelle();
     }
 
     /** « 3,2 Mo » ou « 850 Ko » */
@@ -98,7 +107,8 @@ class ProcesVerbal extends Model
 
     /**
      * Recherche « intelligente » (UC11) : chaque mot tapé doit apparaître dans
-     * la promotion, la filière, l'année, le semestre ou la session.
+     * la promotion, la filière, l'année, le semestre, la session, la classe
+     * ou la spécialité.
      * Toujours APRÈS visiblesPar() (RG25) :
      *   ProcesVerbal::visiblesPar($user)->recherche('GRH 2023 S3')->get();
      */
@@ -117,7 +127,11 @@ class ProcesVerbal extends Model
                             ->orWhere('libelle', 'like', $like)))
                     ->orWhereHas('anneeAcademique', fn (Builder $a) => $a->where('libelle', 'like', $like))
                     ->orWhereHas('semestre', fn (Builder $s) => $s->where('code', 'like', $like)
-                        ->orWhere('libelle', 'like', $like));
+                        ->orWhere('libelle', 'like', $like))
+                    // Classe (« IG1/A ») et spécialité (« ARI », « Réseaux »)
+                    ->orWhereHas('classe', fn (Builder $c) => $c->where('libelle', 'like', $like)
+                        ->orWhereHas('specialite', fn (Builder $sp) => $sp->where('code', 'like', $like)
+                            ->orWhere('libelle', 'like', $like)));
             });
         }
 
@@ -127,6 +141,6 @@ class ProcesVerbal extends Model
     /** Charge en une fois tout ce qu'il faut pour afficher un PV (évite les requêtes N+1). */
     public function scopeAvecClassement(Builder $query): Builder
     {
-        return $query->with(['promotion.filiere', 'anneeAcademique', 'semestre', 'auteur']);
+        return $query->with(['promotion.filiere', 'anneeAcademique', 'semestre', 'classe', 'auteur']);
     }
 }

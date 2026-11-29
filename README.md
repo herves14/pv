@@ -13,9 +13,10 @@ rangés par filière, promotion, année académique et semestre.
 
 Pas de saisie de notes, pas de génération de PV, pas de recherche par matricule (évolution possible plus tard).
 
-## Base de données (5 tables métier)
+## Base de données (8 tables métier)
 
-`filieres`, `promotions`, `annees_academiques`, `semestres`, `proces_verbaux`, plus `users`
+`filieres`, `promotions`, `annees_academiques`, `semestres`, `specialites`, `classes`,
+`proces_verbaux`, `parametres` (logo de l'école), plus `users`
 (colonnes `role`, `filiere_id`, `actif`). Les règles de gestion RGxx citées dans le code
 renvoient au document de modélisation.
 
@@ -26,7 +27,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite   # ou configurer MySQL dans .env
-php artisan migrate --seed       # crée les 8 filières, S1 à S6 et le compte admin
+php artisan migrate --seed       # crée les 9 filières, S1 à S6, les spécialités IG et le compte admin
 php artisan serve
 ```
 
@@ -49,7 +50,7 @@ Chaque fichier commence par un commentaire qui explique son rôle.
 php artisan test
 ```
 
-68 tests dans `tests/Feature` :
+82 tests dans `tests/Feature` :
 
 | Fichier | Ce qu'il vérifie |
 | --- | --- |
@@ -58,3 +59,5 @@ php artisan test
 | `GestionPvTest` | ajout, scan, doublon refusé, PDF seulement, 20 Mo maximum, remplacement et suppression du fichier, chef limité à sa filière |
 | `AdministrationTest` | comptes (RG03, RG04, RG06), filières (RG11, RG23), format des années, toutes les pages admin |
 | `RechercheTest` | la recherche ne montre que les PV autorisés (RG25) |
+| `ClassesEtSpecialitesTest` | libellé IG1/A calculé, classe cohérente avec la filière et le semestre, un PV par groupe (RG27, RG28) |
+| `LogoTest` | logo téléversé par l'admin seul, affiché partout, ancien fichier supprimé (RG29) |

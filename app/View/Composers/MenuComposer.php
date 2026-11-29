@@ -45,6 +45,8 @@ class MenuComposer
                 ['Utilisateurs', 'admin.utilisateurs.index', 'admin.utilisateurs.*'],
                 ['Filières', 'admin.filieres.index', 'admin.filieres.*'],
                 ['Promotions', 'admin.promotions.index', 'admin.promotions.*'],
+                ['Classes et groupes', 'admin.classes.index', 'admin.classes.*'],
+                ['Spécialités', 'admin.specialites.index', 'admin.specialites.*'],
                 ['Années académiques', 'admin.annees.index', 'admin.annees.*'],
                 ['Semestres', 'admin.semestres.index', 'admin.semestres.*'],
             ],

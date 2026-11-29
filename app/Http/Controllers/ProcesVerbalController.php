@@ -60,7 +60,7 @@ class ProcesVerbalController extends Controller
     {
         Gate::authorize('update', $pv);
 
-        $pv->load(['promotion.filiere', 'anneeAcademique', 'semestre']);
+        $pv->load(['promotion.filiere', 'anneeAcademique', 'semestre', 'classe']);
 
         return view('pv.modifier', compact('pv'));
     }
@@ -98,7 +98,10 @@ class ProcesVerbalController extends Controller
         /** @var Collection<int, Filiere> $filieres */
         $filieres = Filiere::parCode()
             ->when($user->estChef(), fn ($q) => $q->whereKey($user->filiere_id))
-            ->with(['promotions' => fn ($q) => $q->orderByDesc('libelle')])
+            ->with([
+                'promotions' => fn ($q) => $q->orderByDesc('libelle'),
+                'classes' => fn ($q) => $q->ordonnees(),   // IG1/A, IG1/C… (RG28)
+            ])
             ->get();
 
         return [
@@ -110,6 +113,7 @@ class ProcesVerbalController extends Controller
             // Pré-remplissage quand on arrive depuis une page de promotion : ?promotion=12
             'promotionChoisie' => $request->integer('promotion') ?: null,
             'anneeChoisie' => $request->integer('annee') ?: null,
+            'classeChoisie' => $request->integer('classe') ?: null,
         ];
     }
 

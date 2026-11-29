@@ -30,7 +30,7 @@ class GestionPvService
      * Si la base refuse (ex. doublon), le fichier déjà écrit est supprimé.
      *
      * @param  array  $donnees  champs validés : promotion_id, annee_academique_id,
-     *                          semestre_id, session, date_deliberation, observation
+     *                          semestre_id, classe_id, session, date_deliberation, observation
      */
     public function creer(array $donnees, UploadedFile $fichier, User $auteur): ProcesVerbal
     {
@@ -42,6 +42,7 @@ class GestionPvService
                 'promotion_id' => $promotion->id,
                 'annee_academique_id' => $donnees['annee_academique_id'],
                 'semestre_id' => $donnees['semestre_id'],
+                'classe_id' => $donnees['classe_id'] ?? null,   // RG28, facultatif
                 'session' => $donnees['session'],
                 'date_deliberation' => $donnees['date_deliberation'] ?? null,
                 'observation' => $donnees['observation'] ?? null,

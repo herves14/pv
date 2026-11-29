@@ -29,9 +29,12 @@ class FilierePolicy
         return $user->estAdmin();
     }
 
-    /** RG11 : on ne supprime pas une filière qui a déjà des promotions. */
+    /** RG11 : on ne supprime pas une filière déjà utilisée (promotions, classes, spécialités). */
     public function delete(User $user, Filiere $filiere): bool
     {
-        return $user->estAdmin() && ! $filiere->promotions()->exists();
+        return $user->estAdmin()
+            && ! $filiere->promotions()->exists()
+            && ! $filiere->classes()->exists()
+            && ! $filiere->specialites()->exists();
     }
 }

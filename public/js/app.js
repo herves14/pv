@@ -8,11 +8,13 @@
 
      1. initialiserMenu()             menu hamburger         [data-bouton-menu]
      2. initialiserRecherche()        recherche instantanée  [data-recherche]
-     3. initialiserFiltrePromotions() filière -> promotions  [data-filtre-promotions]
+     3. initialiserListesLiees()      filière / semestre ->  [data-liee]
+                                      promotions, classes
      4. initialiserChampRole()        champ filière du chef  [data-role]
      5. initialiserConfirmations()    « Êtes-vous sûr ? »    [data-confirmer]
      6. initialiserEnvoiAuto()        filtres sans bouton    [data-envoi-auto]
      7. initialiserControleTaille()   PDF de plus de 20 Mo   [data-taille-max]
+     8. initialiserApercuClasse()     « IG3-ARI/A » en direct [data-apercu-classe]
 
    Important : tout ceci améliore le confort, mais la sécurité est faite
    côté serveur (middlewares, Policies, validation). Sans JavaScript,
@@ -125,38 +127,55 @@
         });
     }
 
-    /* 3. Filière -> promotions ---------------------------------------------
-       La liste des promotions contient un <optgroup> par filière. Quand on
-       choisit une filière, on ne garde que son groupe. On reconstruit la
-       liste (plutôt que de masquer des options) : c'est fiable sur iPhone. */
-    function initialiserFiltrePromotions() {
-        document.querySelectorAll('[data-filtre-promotions]').forEach(function (choixFiliere) {
-            var liste = document.getElementById(choixFiliere.getAttribute('data-filtre-promotions'));
-            if (!liste) return;
+    /* 3. Listes liées : filière -> promotions et classes ; semestre -> classes
+       Les listes marquées data-liee contiennent un <optgroup> par filière.
+       - Choisir une filière (data-choix-filiere) ne garde que son groupe.
+       - Choisir un semestre (data-choix-niveau) ne garde que les classes de
+         la même année d'étude (data-niveau : S1-S2 = 1, S3-S4 = 2…).
+       On reconstruit la liste à partir d'une copie de départ, plutôt que de
+       masquer des options : c'est la seule méthode fiable sur iPhone. */
+    function initialiserListesLiees() {
+        var choixFiliere = document.querySelector('[data-choix-filiere]');
+        var choixNiveau = document.querySelector('[data-choix-niveau]');
+        var listes = Array.prototype.slice.call(document.querySelectorAll('select[data-liee]')).map(function (liste) {
+            return {
+                element: liste,
+                groupes: Array.prototype.slice.call(liste.querySelectorAll('optgroup')).map(function (g) { return g.cloneNode(true); })
+            };
+        });
+        if (listes.length === 0) return;
 
-            var groupes = Array.prototype.slice.call(liste.querySelectorAll('optgroup')).map(function (g) {
-                return g.cloneNode(true);
-            });
+        function niveauChoisi() {
+            if (!choixNiveau || !choixNiveau.selectedOptions[0]) return '';
+            return choixNiveau.selectedOptions[0].getAttribute('data-niveau') || '';
+        }
 
-            function appliquer() {
-                var filiere = choixFiliere.value;
-                var choisie = liste.value;
-                liste.querySelectorAll('optgroup').forEach(function (g) { g.remove(); });
+        function appliquer() {
+            var filiere = choixFiliere ? choixFiliere.value : '';
+            var niveau = niveauChoisi();
 
-                groupes.forEach(function (groupe) {
-                    if (filiere === '' || groupe.getAttribute('data-filiere') === filiere) {
-                        liste.appendChild(groupe.cloneNode(true));
-                    }
+            listes.forEach(function (l) {
+                var choisie = l.element.value;
+                l.element.querySelectorAll('optgroup').forEach(function (g) { g.remove(); });
+
+                l.groupes.forEach(function (modele) {
+                    if (filiere !== '' && modele.getAttribute('data-filiere') !== filiere) return;
+                    var groupe = modele.cloneNode(true);
+                    groupe.querySelectorAll('option[data-niveau]').forEach(function (option) {
+                        if (niveau !== '' && option.getAttribute('data-niveau') !== niveau) option.remove();
+                    });
+                    if (groupe.children.length > 0) l.element.appendChild(groupe);
                 });
 
-                // On garde la promotion choisie si elle est encore dans la liste.
-                liste.value = choisie;
-                if (liste.value !== choisie) liste.value = '';
-            }
+                // On garde le choix précédent s'il est encore proposé.
+                l.element.value = choisie;
+                if (l.element.value !== choisie) l.element.value = '';
+            });
+        }
 
-            choixFiliere.addEventListener('change', appliquer);
-            appliquer();
-        });
+        if (choixFiliere) choixFiliere.addEventListener('change', appliquer);
+        if (choixNiveau) choixNiveau.addEventListener('change', appliquer);
+        appliquer();
     }
 
     /* 4. Champ « Filière » du formulaire de compte --------------------------
@@ -224,13 +243,42 @@
         });
     }
 
+    /* 8. Aperçu du libellé d'une classe pendant la saisie (formulaire admin).
+       Même règle que le modèle Classe : filière + année + « -spécialité » + « /groupe ».
+       Simple aperçu : le libellé enregistré est toujours calculé par le serveur. */
+    function initialiserApercuClasse() {
+        var formulaire = document.querySelector('[data-apercu-classe]');
+        if (!formulaire) return;
+        var apercu = formulaire.querySelector('[data-apercu]');
+
+        function codeChoisi(select) {
+            var option = select.selectedOptions[0];
+            return option ? (option.getAttribute('data-code') || '') : '';
+        }
+
+        function mettreAJour() {
+            var filiere = codeChoisi(formulaire.querySelector('#filiere_id'));
+            var niveau = formulaire.querySelector('#niveau').value;
+            var specialite = codeChoisi(formulaire.querySelector('#specialite_id'));
+            var groupe = formulaire.querySelector('#groupe').value.trim().toUpperCase();
+            apercu.textContent = filiere
+                ? filiere + niveau + (specialite ? '-' + specialite : '') + (groupe ? '/' + groupe : '')
+                : '—';
+        }
+
+        formulaire.addEventListener('input', mettreAJour);
+        formulaire.addEventListener('change', mettreAJour);
+        mettreAJour();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initialiserMenu();
         initialiserRecherche();
-        initialiserFiltrePromotions();
+        initialiserListesLiees();
         initialiserChampRole();
         initialiserConfirmations();
         initialiserEnvoiAuto();
         initialiserControleTaille();
+        initialiserApercuClasse();
     });
 })();

@@ -31,6 +31,18 @@ class Filiere extends Model
         return $this->hasManyThrough(ProcesVerbal::class, Promotion::class);
     }
 
+    /** Spécialités proposées par la filière (RG27), ex. ARI et API pour IG. */
+    public function specialites(): HasMany
+    {
+        return $this->hasMany(Specialite::class);
+    }
+
+    /** Classes / groupes de la filière (RG28), ex. IG1/A, IG1/C. */
+    public function classes(): HasMany
+    {
+        return $this->hasMany(Classe::class);
+    }
+
     /** Comptes de chef rattachés, actifs ou non (RG04 : un seul actif). */
     public function chefs(): HasMany
     {

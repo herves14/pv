@@ -4,6 +4,7 @@
 |--------------------------------------------------------------------------
 | Contrôleur : Admin\TableauDeBordController.
 | Variables : $nbPv, $nbFilieres, $nbComptesActifs, $filieres, $derniersPv.
+| Le bloc « Logo de l'école » est dans admin/_logo.blade.php (RG29).
 --}}
 @extends('layouts.app')
 
@@ -33,6 +34,9 @@
             <a class="stat__lien" href="{{ route('admin.utilisateurs.create') }}">+ Nouveau compte</a>
         </li>
     </ul>
+
+    {{-- Logo de l'école : téléverser / remplacer / retirer --}}
+    @include('admin._logo')
 
     {{-- État des filières : PV et chef de département --}}
     <section class="section" aria-labelledby="titre-filieres">

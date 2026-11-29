@@ -4,7 +4,8 @@
 |--------------------------------------------------------------------------
 | - Bouton hamburger : ouvre / ferme le menu (géré par public/js/app.js).
 |   aria-expanded indique aux lecteurs d'écran si le menu est ouvert.
-| - Logo + nom de l'application : ramène à l'accueil du rôle.
+| - Logo + nom de l'application : ramène à l'accueil du rôle. Si l'admin a
+|   téléversé le logo de l'école (RG29), il remplace la pastille « PV ».
 | - À droite : nom et rôle de la personne connectée (et sa filière pour un chef).
 | Le panneau du menu lui-même est dans partials/menu.blade.php.
 --}}
@@ -22,7 +23,7 @@
             </button>
 
             <a href="{{ route('accueil') }}" class="logo">
-                <span class="logo__pastille" aria-hidden="true">PV</span>
+                @include('partials.logo')
                 <span class="logo__nom">{{ config('app.name') }}</span>
             </a>
         </div>

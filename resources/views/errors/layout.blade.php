@@ -14,6 +14,7 @@
 <body class="corps-invite">
     <main id="contenu" class="page-invite">
         <div class="carte carte--erreur">
+            @include('partials.logo', ['grand' => true])
             <p class="erreur__code">@yield('code')</p>
             <h1 class="erreur__titre">@yield('titre')</h1>
             <p class="erreur__texte">@yield('message')</p>

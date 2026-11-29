@@ -12,7 +12,7 @@
 @section('contenu')
     <div class="carte carte--connexion">
         <div class="connexion__marque">
-            <span class="logo__pastille logo__pastille--grande" aria-hidden="true">PV</span>
+            @include('partials.logo', ['grand' => true])
             <h1 class="connexion__titre">{{ config('app.name') }}</h1>
             <p class="connexion__sous-titre">ENEAM · Procès-verbaux de délibération</p>
         </div>

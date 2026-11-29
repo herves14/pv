@@ -81,18 +81,28 @@ class ConsultationController extends Controller
         ]);
     }
 
-    /** Étape 3 : tous les semestres de l'année, chacun avec ses PV (normale, rattrapage). */
-    public function semestres(Promotion $promotion, AnneeAcademique $annee): View
+    /**
+     * Étape 3 : tous les semestres de l'année, chacun avec ses PV (normale, rattrapage).
+     * Filtre facultatif par classe (?classe=12) : « n'afficher que IG1/A » (RG28).
+     */
+    public function semestres(Request $request, Promotion $promotion, AnneeAcademique $annee): View
     {
         Gate::authorize('view', $promotion->filiere);
 
-        // Tous les PV de la combinaison, regroupés par semestre pour l'affichage.
-        $pvParSemestre = ProcesVerbal::query()
+        $pvs = ProcesVerbal::query()
             ->where('promotion_id', $promotion->id)
             ->where('annee_academique_id', $annee->id)
             ->avecClassement()
-            ->orderBy('session')
-            ->get()
+            ->get();
+
+        // Boutons de filtre : seulement les classes qui ont des PV ici.
+        $classes = $pvs->pluck('classe')->filter()->unique('id')->sortBy('libelle')->values();
+        $classeFiltre = $classes->firstWhere('id', $request->integer('classe'));
+
+        // PV affichés (filtrés si besoin), triés puis regroupés par semestre.
+        $pvParSemestre = $pvs
+            ->when($classeFiltre, fn ($liste) => $liste->where('classe_id', $classeFiltre->id))
+            ->sortBy(fn (ProcesVerbal $pv) => ($pv->classe?->libelle ?? '').'|'.$pv->session->value)
             ->groupBy('semestre_id');
 
         return view('consultation.semestres', [
@@ -101,6 +111,8 @@ class ConsultationController extends Controller
             'annee' => $annee,
             'semestres' => Semestre::ordonnes()->get(),
             'pvParSemestre' => $pvParSemestre,
+            'classes' => $classes,
+            'classeFiltre' => $classeFiltre,
         ]);
     }
 }

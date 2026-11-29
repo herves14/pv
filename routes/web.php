@@ -5,7 +5,7 @@
 | Routes web de l'application « Archives des PV »
 |--------------------------------------------------------------------------
 | Organisation (de la moins protégée à la plus protégée) :
-|   1. Public            : connexion.
+|   1. Public            : connexion, logo de l'école.
 |   2. Tout connecté     : accueil (redirection par rôle), mot de passe,
 |                          ouverture des PDF, ajout / scan / gestion des PV.
 |                          -> le contrôle fin est fait par les Policies.
@@ -21,21 +21,28 @@
 
 use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\Admin\AnneeAcademiqueController;
+use App\Http\Controllers\Admin\ClasseController;
 use App\Http\Controllers\Admin\FiliereController;
+use App\Http\Controllers\Admin\LogoController as AdminLogoController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SemestreController;
+use App\Http\Controllers\Admin\SpecialiteController;
 use App\Http\Controllers\Admin\TableauDeBordController;
 use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\Compte\MotDePasseController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\FichierPvController;
+use App\Http\Controllers\LogoController;
 use App\Http\Controllers\MesEnvoisController;
 use App\Http\Controllers\ProcesVerbalController;
 use App\Http\Controllers\RechercheController;
 use Illuminate\Support\Facades\Route;
 
 // ---------------------------------------------------------------- 1. Public
+// Logo de l'école (RG29) : visible par tous, y compris sur la page de connexion.
+Route::get('/logo', LogoController::class)->name('logo');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [ConnexionController::class, 'formulaire'])->name('login');
     Route::post('/login', [ConnexionController::class, 'connecter'])
@@ -109,5 +116,15 @@ Route::middleware('auth')->group(function () {
         Route::resource('annees', AnneeAcademiqueController::class)->except(['show'])
             ->parameters(['annees' => 'annee']);
         Route::resource('semestres', SemestreController::class)->except(['show']);
+
+        // Spécialités (RG27) et classes / groupes (RG28)
+        Route::resource('specialites', SpecialiteController::class)->except(['show'])
+            ->parameters(['specialites' => 'specialite']);
+        Route::resource('classes', ClasseController::class)->except(['show'])
+            ->parameters(['classes' => 'classe']); // sinon Laravel écrirait {class}
+
+        // Logo de l'école, depuis le tableau de bord (RG29)
+        Route::post('/logo', [AdminLogoController::class, 'update'])->name('logo.update');
+        Route::delete('/logo', [AdminLogoController::class, 'destroy'])->name('logo.destroy');
     });
 });

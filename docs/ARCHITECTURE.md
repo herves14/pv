@@ -37,7 +37,10 @@ chaque adresse est vérifiée par les couches ci-dessus, même tapée à la main
 | --- | --- |
 | `Enums/Role.php` | Les 3 rôles, leur libellé et leur page d'accueil |
 | `Enums/SessionPv.php` | Session normale / rattrapage |
-| `Models/` | `User`, `Filiere`, `Promotion`, `AnneeAcademique`, `Semestre`, `ProcesVerbal` |
+| `Models/` | `User`, `Filiere`, `Promotion`, `AnneeAcademique`, `Semestre`, `ProcesVerbal`, `Specialite`, `Classe`, `Parametre` |
+| `Models/Classe.php` | classe / groupe (IG1/A, IG3-ARI) ; calcule son libellé à chaque enregistrement (RG28) |
+| `Models/Parametre.php` | réglages de l'établissement en clé / valeur, mis en cache (logo, RG29) |
+| `Support/Etablissement.php` | `logoUrl()` : adresse du logo pour les vues, ou null |
 | `Policies/ProcesVerbalPolicy.php` | voir, ajouter (`televerserDans`), modifier, supprimer un PV |
 | `Policies/FilierePolicy.php` | voir une filière, la créer, la supprimer (RG11) |
 | `Services/GestionPvService.php` | enregistre / remplace / supprime le PDF **et** la ligne en base, tout ou rien |
@@ -54,7 +57,8 @@ chaque adresse est vérifiée par les couches ci-dessus, même tapée à la main
 | `Http/Controllers/RechercheController.php` | recherche intelligente (UC11) |
 | `Http/Controllers/MesEnvoisController.php` | espace du service d'expédition |
 | `Http/Controllers/Compte/MotDePasseController.php` | changer son mot de passe (UC02) |
-| `Http/Controllers/Admin/` | tableau de bord, utilisateurs, filières, promotions, années, semestres |
+| `Http/Controllers/Admin/` | tableau de bord, utilisateurs, filières, promotions, années, semestres, spécialités, classes, logo |
+| `Http/Controllers/LogoController.php` | sert le logo à l'adresse publique `/logo` (aussi sur la page de connexion) |
 | `View/Composers/MenuComposer.php` | liste des liens du menu selon le rôle |
 
 ## 4. Front-end (dossiers `resources/views/` et `public/`)
@@ -73,6 +77,8 @@ Chaque morceau de la page est dans **son propre fichier** :
 | `partials/pied-de-page.blade.php` | **pied de page** |
 | `partials/scripts.blade.php` | fichiers JavaScript |
 | `partials/pagination.blade.php` | Précédent / Suivant |
+| `partials/logo.blade.php` | logo de l'école, ou pastille « PV » s'il n'y en a pas |
+| `admin/_logo.blade.php` | bloc « Logo de l'école » du tableau de bord |
 | `components/en-tete-page.blade.php` | titre de page + boutons d'action |
 | `components/champ.blade.php` | libellé + champ + aide + erreur |
 | `components/carte-pv.blade.php` | un PV dans une liste, avec ses actions autorisées |
@@ -81,7 +87,7 @@ Chaque morceau de la page est dans **son propre fichier** :
 | `auth/`, `compte/`, `consultation/`, `pv/`, `recherche/`, `expedition/`, `admin/` | les pages, rangées par espace |
 | `errors/` | pages 403, 404, 419, 429, 500 en français |
 | `public/css/app.css` | toute la charte (blanc, bleu `#2563EB`, Inter), téléphone d'abord puis tablette (≥ 640 px) et ordinateur (≥ 1024 px) |
-| `public/js/app.js` | menu hamburger, recherche instantanée, filière -> promotions, confirmations |
+| `public/js/app.js` | menu hamburger, recherche instantanée, listes liées (filière -> promotions et classes, semestre -> classes du même niveau), aperçu du libellé de classe, confirmations |
 | `public/js/scanner.js` | scan : photos ou webcam, miniatures, assemblage en PDF |
 | `public/js/vendor/jspdf.umd.min.js` | bibliothèque jsPDF 2.5.2 (licence MIT, voir `jspdf.LICENSE.txt`) |
 
@@ -91,7 +97,22 @@ Disque `local` = `storage/app/private`, rangés par filière : `pv/grh/<uuid>.pd
 Le nom aléatoire évite d'écraser un fichier ou de deviner une adresse. Le disque
 n'est jamais servi directement (`'serve' => false` dans `config/filesystems.php`).
 
-## 6. Ajouter une fonctionnalité : la marche à suivre
+## 6. Classes, spécialités et logo (ajout du 29/11/2026)
+
+- **Spécialité** (`specialites`) : appartient à une filière et commence à une année
+  d'étude, souvent la 3e (IG -> ARI, API). RG27.
+- **Classe** (`classes`) : filière + année + spécialité facultative + groupe facultatif.
+  Libellé calculé : `IG1/A`, `IG3-ARI`, `IG3-API/B`. RG28.
+- **PV** : nouvelle colonne facultative `classe_id`. Vide = le PV concerne toute la
+  promotion. La classe doit être de la filière de la promotion et du niveau du
+  semestre (S1-S2 = 1re année, S3-S4 = 2e, S5-S6 = 3e). L'unicité RG13 inclut la classe :
+  IG1/A et IG1/C ont chacune leur PV pour le même semestre.
+- **Logo** (`parametres`, clé `logo_chemin`) : téléversé depuis le tableau de bord,
+  rangé sur le disque privé, servi par `/logo`. RG29.
+
+Mise à jour d'une base existante : `php artisan migrate` (les anciennes données sont gardées).
+
+## 7. Ajouter une fonctionnalité : la marche à suivre
 
 1. La route dans `routes/web.php`, dans le bon groupe de rôle.
 2. Une Form Request si un formulaire est envoyé (droits + validation).

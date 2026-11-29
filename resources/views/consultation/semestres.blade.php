@@ -6,6 +6,9 @@
 | « Ouvrir le PDF » ouvre le fichier dans le navigateur (UC08).
 | Contrôleur : ConsultationController@semestres.
 | $pvParSemestre : PV regroupés par semestre_id.
+| $classes / $classeFiltre : boutons « Toutes les classes · IG1/A · IG1/C »
+|   pour n'afficher qu'une classe (RG28). Ils n'apparaissent que si des PV
+|   de cette année sont rattachés à une classe.
 --}}
 @extends('layouts.app')
 
@@ -24,6 +27,19 @@
             <a class="bouton" href="{{ route('pv.create', ['promotion' => $promotion->id, 'annee' => $annee->id]) }}">+ Ajouter un PV</a>
         @endcan
     </x-en-tete-page>
+
+    @if ($classes->isNotEmpty())
+        <nav class="filtre-classes" aria-label="Filtrer par classe">
+            <a href="{{ route('consultation.semestres', [$promotion, $annee]) }}"
+               @class(['pastille', 'pastille--active' => ! $classeFiltre])
+               @if (! $classeFiltre) aria-current="true" @endif>Toutes les classes</a>
+            @foreach ($classes as $classe)
+                <a href="{{ route('consultation.semestres', [$promotion, $annee, 'classe' => $classe->id]) }}"
+                   @class(['pastille', 'pastille--active' => $classeFiltre?->is($classe)])
+                   @if ($classeFiltre?->is($classe)) aria-current="true" @endif>{{ $classe->libelle }}</a>
+            @endforeach
+        </nav>
+    @endif
 
     <div class="semestres">
         @foreach ($semestres as $semestre)
