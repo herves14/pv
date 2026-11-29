@@ -50,7 +50,7 @@ Chaque fichier commence par un commentaire qui explique son rôle.
 php artisan test
 ```
 
-82 tests dans `tests/Feature` :
+84 tests dans `tests/Feature` :
 
 | Fichier | Ce qu'il vérifie |
 | --- | --- |
@@ -60,4 +60,4 @@ php artisan test
 | `AdministrationTest` | comptes (RG03, RG04, RG06), filières (RG11, RG23), format des années, toutes les pages admin |
 | `RechercheTest` | la recherche ne montre que les PV autorisés (RG25) |
 | `ClassesEtSpecialitesTest` | libellé IG1/A calculé, classe cohérente avec la filière et le semestre, un PV par groupe (RG27, RG28) |
-| `LogoTest` | logo téléversé par l'admin seul, affiché partout, ancien fichier supprimé (RG29) |
+| `ImagesEtablissementTest` | logo et image de connexion téléversés par l'admin seul, affichés, ancien fichier supprimé (RG29, RG30) |

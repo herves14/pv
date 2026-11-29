@@ -4,7 +4,8 @@
 |--------------------------------------------------------------------------
 | Contrôleur : Admin\TableauDeBordController.
 | Variables : $nbPv, $nbFilieres, $nbComptesActifs, $filieres, $derniersPv.
-| Le bloc « Logo de l'école » est dans admin/_logo.blade.php (RG29).
+| Les blocs « Logo de l'école » et « Image de la page de connexion » sont
+| dans admin/_image-etablissement.blade.php (RG29, RG30), un par image.
 --}}
 @extends('layouts.app')
 
@@ -35,8 +36,15 @@
         </li>
     </ul>
 
-    {{-- Logo de l'école : téléverser / remplacer / retirer --}}
-    @include('admin._logo')
+    {{-- Images de l'établissement : téléverser / remplacer / retirer --}}
+    <section class="section" aria-labelledby="titre-images">
+        <h2 id="titre-images" class="section__titre">Images de l'école</h2>
+        <div class="images-etablissement">
+            @foreach (App\Enums\ImageEtablissement::cases() as $image)
+                @include('admin._image-etablissement', ['image' => $image])
+            @endforeach
+        </div>
+    </section>
 
     {{-- État des filières : PV et chef de département --}}
     <section class="section" aria-labelledby="titre-filieres">

@@ -4,12 +4,24 @@
 |--------------------------------------------------------------------------
 | Contrôleur : Auth\ConnexionController. Après connexion, chaque rôle est
 | redirigé vers son espace (RG21). Limite : 5 tentatives par minute.
+|
+| Si l'admin a téléversé une image de connexion (RG30), la page passe en
+| deux colonnes : l'image à gauche (auth/_image-connexion), le formulaire
+| à droite. Sur téléphone et tablette, l'image devient un bandeau en haut.
+| Sans image, la carte reste seule, centrée.
 --}}
 @extends('layouts.invite')
 
 @section('titre', 'Connexion')
 
 @section('contenu')
+    @php($imageConnexion = App\Support\Etablissement::imageUrl(App\Enums\ImageEtablissement::Connexion))
+
+    <div @class(['connexion', 'connexion--avec-image' => $imageConnexion])>
+    @if ($imageConnexion)
+        @include('auth._image-connexion', ['url' => $imageConnexion])
+    @endif
+
     <div class="carte carte--connexion">
         <div class="connexion__marque">
             @include('partials.logo', ['grand' => true])
@@ -42,5 +54,6 @@
         </form>
 
         <p class="connexion__aide">Mot de passe oublié ? Contactez la direction, qui gère les comptes.</p>
+    </div>
     </div>
 @endsection

@@ -5,7 +5,7 @@
 | Routes web de l'application « Archives des PV »
 |--------------------------------------------------------------------------
 | Organisation (de la moins protégée à la plus protégée) :
-|   1. Public            : connexion, logo de l'école.
+|   1. Public            : connexion, logo et image de connexion.
 |   2. Tout connecté     : accueil (redirection par rôle), mot de passe,
 |                          ouverture des PDF, ajout / scan / gestion des PV.
 |                          -> le contrôle fin est fait par les Policies.
@@ -23,7 +23,7 @@ use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\Admin\AnneeAcademiqueController;
 use App\Http\Controllers\Admin\ClasseController;
 use App\Http\Controllers\Admin\FiliereController;
-use App\Http\Controllers\Admin\LogoController as AdminLogoController;
+use App\Http\Controllers\Admin\ImageEtablissementController as AdminImageController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SemestreController;
 use App\Http\Controllers\Admin\SpecialiteController;
@@ -33,15 +33,16 @@ use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\Compte\MotDePasseController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\FichierPvController;
-use App\Http\Controllers\LogoController;
+use App\Http\Controllers\ImageEtablissementController;
 use App\Http\Controllers\MesEnvoisController;
 use App\Http\Controllers\ProcesVerbalController;
 use App\Http\Controllers\RechercheController;
 use Illuminate\Support\Facades\Route;
 
 // ---------------------------------------------------------------- 1. Public
-// Logo de l'école (RG29) : visible par tous, y compris sur la page de connexion.
-Route::get('/logo', LogoController::class)->name('logo');
+// Logo et image de connexion (RG29, RG30) : visibles par tous, y compris sur la
+// page de connexion. {image} = logo | connexion (enum ImageEtablissement).
+Route::get('/etablissement/{image}', ImageEtablissementController::class)->name('etablissement.image');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [ConnexionController::class, 'formulaire'])->name('login');
@@ -123,8 +124,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('classes', ClasseController::class)->except(['show'])
             ->parameters(['classes' => 'classe']); // sinon Laravel écrirait {class}
 
-        // Logo de l'école, depuis le tableau de bord (RG29)
-        Route::post('/logo', [AdminLogoController::class, 'update'])->name('logo.update');
-        Route::delete('/logo', [AdminLogoController::class, 'destroy'])->name('logo.destroy');
+        // Logo et image de connexion, depuis le tableau de bord (RG29, RG30)
+        Route::post('/etablissement/{image}', [AdminImageController::class, 'update'])->name('etablissement.update');
+        Route::delete('/etablissement/{image}', [AdminImageController::class, 'destroy'])->name('etablissement.destroy');
     });
 });

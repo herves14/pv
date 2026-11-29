@@ -39,8 +39,9 @@ chaque adresse est vérifiée par les couches ci-dessus, même tapée à la main
 | `Enums/SessionPv.php` | Session normale / rattrapage |
 | `Models/` | `User`, `Filiere`, `Promotion`, `AnneeAcademique`, `Semestre`, `ProcesVerbal`, `Specialite`, `Classe`, `Parametre` |
 | `Models/Classe.php` | classe / groupe (IG1/A, IG3-ARI) ; calcule son libellé à chaque enregistrement (RG28) |
-| `Models/Parametre.php` | réglages de l'établissement en clé / valeur, mis en cache (logo, RG29) |
-| `Support/Etablissement.php` | `logoUrl()` : adresse du logo pour les vues, ou null |
+| `Models/Parametre.php` | réglages de l'établissement en clé / valeur, mis en cache (images, RG29, RG30) |
+| `Enums/ImageEtablissement.php` | les images que l'admin téléverse : logo, image de connexion (clé, taille, dimensions) |
+| `Support/Etablissement.php` | `logoUrl()`, `imageUrl()` : adresse d'une image pour les vues, ou null |
 | `Policies/ProcesVerbalPolicy.php` | voir, ajouter (`televerserDans`), modifier, supprimer un PV |
 | `Policies/FilierePolicy.php` | voir une filière, la créer, la supprimer (RG11) |
 | `Services/GestionPvService.php` | enregistre / remplace / supprime le PDF **et** la ligne en base, tout ou rien |
@@ -57,8 +58,8 @@ chaque adresse est vérifiée par les couches ci-dessus, même tapée à la main
 | `Http/Controllers/RechercheController.php` | recherche intelligente (UC11) |
 | `Http/Controllers/MesEnvoisController.php` | espace du service d'expédition |
 | `Http/Controllers/Compte/MotDePasseController.php` | changer son mot de passe (UC02) |
-| `Http/Controllers/Admin/` | tableau de bord, utilisateurs, filières, promotions, années, semestres, spécialités, classes, logo |
-| `Http/Controllers/LogoController.php` | sert le logo à l'adresse publique `/logo` (aussi sur la page de connexion) |
+| `Http/Controllers/Admin/` | tableau de bord, utilisateurs, filières, promotions, années, semestres, spécialités, classes, images de l'école |
+| `Http/Controllers/ImageEtablissementController.php` | sert le logo et l'image de connexion aux adresses publiques `/etablissement/logo` et `/etablissement/connexion` |
 | `View/Composers/MenuComposer.php` | liste des liens du menu selon le rôle |
 
 ## 4. Front-end (dossiers `resources/views/` et `public/`)
@@ -78,7 +79,8 @@ Chaque morceau de la page est dans **son propre fichier** :
 | `partials/scripts.blade.php` | fichiers JavaScript |
 | `partials/pagination.blade.php` | Précédent / Suivant |
 | `partials/logo.blade.php` | logo de l'école, ou pastille « PV » s'il n'y en a pas |
-| `admin/_logo.blade.php` | bloc « Logo de l'école » du tableau de bord |
+| `admin/_image-etablissement.blade.php` | bloc d'une image de l'école (logo, image de connexion) sur le tableau de bord |
+| `auth/_image-connexion.blade.php` | image à gauche de la page de connexion |
 | `components/en-tete-page.blade.php` | titre de page + boutons d'action |
 | `components/champ.blade.php` | libellé + champ + aide + erreur |
 | `components/carte-pv.blade.php` | un PV dans une liste, avec ses actions autorisées |
@@ -107,8 +109,10 @@ n'est jamais servi directement (`'serve' => false` dans `config/filesystems.php`
   promotion. La classe doit être de la filière de la promotion et du niveau du
   semestre (S1-S2 = 1re année, S3-S4 = 2e, S5-S6 = 3e). L'unicité RG13 inclut la classe :
   IG1/A et IG1/C ont chacune leur PV pour le même semestre.
-- **Logo** (`parametres`, clé `logo_chemin`) : téléversé depuis le tableau de bord,
-  rangé sur le disque privé, servi par `/logo`. RG29.
+- **Logo** (`parametres`, clé `logo_chemin`) et **image de connexion** (clé
+  `image_connexion_chemin`) : téléversés depuis le tableau de bord, rangés sur le
+  disque privé, servis par `/etablissement/{logo|connexion}`. RG29, RG30. L'image de
+  connexion s'affiche à gauche du formulaire sur ordinateur, en bandeau sur téléphone.
 
 Mise à jour d'une base existante : `php artisan migrate` (les anciennes données sont gardées).
 

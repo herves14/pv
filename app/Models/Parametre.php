@@ -12,6 +12,7 @@ use Throwable;
  * Utilisation :
  *   Parametre::lire('logo_chemin');            // null si absent
  *   Parametre::ecrire('logo_chemin', $chemin);
+ * Les clés des images sont définies dans App\Enums\ImageEtablissement.
  *
  * Les valeurs sont gardées en cache : le logo s'affiche sur chaque page,
  * on évite donc une requête SQL à chaque affichage. Le cache est vidé
@@ -19,8 +20,6 @@ use Throwable;
  */
 class Parametre extends Model
 {
-    public const LOGO = 'logo_chemin';
-
     protected $table = 'parametres';
 
     protected $primaryKey = 'cle';
